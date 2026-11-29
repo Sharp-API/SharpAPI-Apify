@@ -18,7 +18,10 @@
     "apify": "^3.7.2"
   },
   "overrides": {
-    "basic-ftp": "^6.2.3"
+    "basic-ftp": "^6.2.4",
+    "@crawlee/core": {
+      "minimatch": "^11.0.1"
+    }
   },
   "repository": {
     "type": "git",
