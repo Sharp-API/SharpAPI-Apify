@@ -20,8 +20,9 @@
 #   this repository's context. A fork's pull request is merged by hand.
 # - The approval is a label. Only people with triage access or more can add
 #   labels, so a contributor from outside cannot approve their own change.
-# - Mergify commands posted in comments stay limited to people with write
-#   access (Mergify's default for every command) or this repository's bot.
+# - Mergify queue/refresh/dequeue commands are explicitly restricted below to
+#   people with write access or this repository's bot (other commands keep
+#   Mergify's default write-access restriction).
 
 merge_protections_settings:
   auto_merge_conditions:
@@ -35,10 +36,10 @@ merge_protections_settings:
     - check-success = test (22)
     - check-success = public-text
     - label = sa-approved
-    - label != do-not-merge
-    - label != sa-needs-attention
-    - label != sa-signoff:hold
-    - label != sa-gate:hold
+    - -label = do-not-merge
+    - -label = sa-needs-attention
+    - -label = sa-signoff:hold
+    - -label = sa-gate:hold
 
 queue_rules:
   - name: reviewed
@@ -52,10 +53,10 @@ queue_rules:
       - check-success = test (22)
       - check-success = public-text
       - label = sa-approved
-      - label != do-not-merge
-      - label != sa-needs-attention
-      - label != sa-signoff:hold
-      - label != sa-gate:hold
+      - -label = do-not-merge
+      - -label = sa-needs-attention
+      - -label = sa-signoff:hold
+      - -label = sa-gate:hold
     # Only test.yml's matrix jobs are listed here; the review verdict and
     # public-text are evaluated on the pull request itself (queue_conditions),
     # not as merge_conditions.
