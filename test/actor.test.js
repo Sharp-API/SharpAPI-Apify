@@ -4,6 +4,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 
+import { createClient } from '@sharp-api/client'
+
 import {
   DEFAULT_SPORTSBOOKS,
   ROW_FIELDS,
@@ -308,4 +310,23 @@ test('the README, the .actor files and the source name no sharpapi.io address', 
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
     assert.doesNotMatch(text, /sharpapi\.io/i, file)
   }
+})
+
+// README "Output": every row has the American price, the decimal price and the
+// probability. From February 1, 2027 the API sends the American price only, and
+// the client works out the other two.
+test('a row the API sends with one price is saved with all three', async (t) => {
+  const { odds_decimal, odds_probability, ...onePrice } = API_ROW
+  t.mock.method(globalThis, 'fetch', async () => new Response(
+    JSON.stringify({ success: true, data: [onePrice], pagination: { has_more: false } }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } },
+  ))
+  const Actor = fakeActor({ apiKey: KEY, sportsbook: ['draftkings'] })
+  await runActor({ Actor, log: captureLog(), createClient: (key) => createClient(key), sleep: async () => {} })
+
+  assert.equal(Actor.state.fail, undefined)
+  assert.deepEqual(
+    Actor.state.pushed.map((r) => [r.odds_american, r.odds_decimal, r.odds_probability]),
+    [[-110, odds_decimal, odds_probability]],
+  )
 })
